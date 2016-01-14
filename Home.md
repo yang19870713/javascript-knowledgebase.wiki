@@ -1,1 +1,1 @@
-Welcome to the javascript-knowledgebase wiki!
+* [Object and Inheritance](https://github.com/yang19870713/javascript-knowledgebase/wiki/Object-and-Inheritance)
