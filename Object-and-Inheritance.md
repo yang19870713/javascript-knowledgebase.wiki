@@ -121,3 +121,23 @@ Do not use _this_
 	
 
 ## Inheritance
+**Prototype Chain**
+
+	function SuperType(){
+		this.name = "super";
+	}
+	SuperType.prototype.getSuperName = function(){
+		return this.name;
+	}
+
+	function SubType(){
+		this.subName = "sub";
+	}
+	SubType.prototype = new SuperType();
+	SubType.prototype.getSubName = function(){
+		return this.subName;
+	}
+
+	var instance = new SubType();
+	instance.getSuperName() // super
+	instance.getSubName() // sub
