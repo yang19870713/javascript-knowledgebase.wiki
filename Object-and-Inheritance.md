@@ -1,7 +1,4 @@
-* [[Object creation|1]]
-* Inheritance
-
-[1]## Object creation
+## Object creation
 **1 Factory Pattern**  
 
 	function createPerson(name, age){
@@ -82,7 +79,7 @@ A simpler way to create object by prototype:
 **Note:** prototype of Person is reset to a new object and its _constructor_ does not point to Person anymore  
 The problem of Prototype Pattern is "sharing", which causes trouble when a referenced object is shared. Another shortage is no parameters can be passed during instantiation.
 
-*4 *Mixed Pattern**(Constructor + Prototype)
+**4 Combination Pattern**(Constructor + Prototype)  //**Recommended**
 
 	function Person(name, age, friends){
 		//Non-shared members
@@ -124,7 +121,7 @@ Do not use _this_
 	
 
 ## Inheritance
-**Prototype Chain**
+**1 Prototype Chain**
 
 	function SuperType(){
 		this.name = "super";
@@ -144,3 +141,101 @@ Do not use _this_
 	var instance = new SubType();
 	instance.getSuperName() // super
 	instance.getSubName() // sub
+
+The problem of Prototype Chain Inheritance is that it turns a instance property to a prototype property and this property is shared by all instances of subclass. For example:
+	
+	function SuperType(){
+		this.colors = ["red", "yellow"];
+	}
+	SuperType.prototype.getColors = function(){
+		return this.colors;
+	}
+
+	function SubType(){
+		
+	}
+	SubType.prototype = new SuperType();
+	
+	var instance1 = new SubType(),
+		instance2 = new SubType();
+	instance1.colors.push("black");
+	instance1.getColors();   // red, yellow, black
+	instance2.getColors();   // red, yellow, black	
+
+**2 Constructor stealing**
+
+	function SuperType(name){
+		this.name = name;	
+	}
+	function SubType(){
+		SuperType.call(this, "sub"); //Inherit SuperType & pass parameter
+		
+		//extend SubType
+ 		this.age = 29;    //will not be shared instances
+	}
+
+The problem of Constructor Stealing is methods are defined within _constructor function_, thus no actual reuse.  
+
+**3 Combination inheritance** (Prototype Chain + Constructor) **Recommended**
+
+Use _Prototype Chain_ to realize the inheritance of _prototype properties_ and use _Constructor_ to realize the inheritance of _instance properties_.  
+
+	function SuperType(name){
+		this.name = name;
+		this.colors = ["red", "blue"];
+	}
+
+	SuperType.prototype.sayName = function(){
+		alert(this.name);
+	}
+
+	function SubType(name, age){
+		SuperType.call(this, name);   //turn name and color to instance properties
+		this.age = age;
+	}
+	SubType.prototype = new SuperType(); //inherit methods from SuperType
+	SubType.prototype.sayAge = function(){
+		alert(this.age);
+	}
+
+	var instance1 = new SubType("Mike", 21);
+	instance1.colors.push("black");
+	instance1.colors    // red, blue, black
+
+	var instance2 = new SubType("Lily", 17);
+	instance2.colors    // red, blue
+
+The problem is _constructor_ of SuperType is called twice.
+
+**4 Parasitic Combination Inheritance** **(Recommended)**
+
+	function inheritPrototype(subType, superType){
+		var prototype = Object(superType.prototype);
+		prototype.constructor = subType;
+		subType.prototype = prototype;
+	}
+	function SuperType(name){
+		this.name = name;
+		this.colors = ["red", "blue"];
+	}
+
+	SuperType.prototype.sayName = function(){
+		alert(this.name);
+	}
+
+	function SubType(name, age){
+		SuperType.call(this, name);   //turn name and color to instance properties
+		this.age = age;
+	}
+	inheirtPrototype(SubType, SuperType);
+	SubType.prototype.sayAge = function(){
+		alert(this.age);
+	}
+
+	var instance1 = new SubType("Mike", 21);
+	instance1.colors.push("black");
+	instance1.colors    // red, blue, black
+
+	var instance2 = new SubType("Lily", 17);
+	instance2.colors    // red, blue
+
