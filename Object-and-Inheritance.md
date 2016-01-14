@@ -1,4 +1,7 @@
-## Object creation
+* [[Object creation|1]]
+* Inheritance
+
+[1]## Object creation
 **1 Factory Pattern**  
 
 	function createPerson(name, age){
